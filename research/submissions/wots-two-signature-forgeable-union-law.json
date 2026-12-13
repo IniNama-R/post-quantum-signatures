@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain WOTS two-signature forgeable-fiber union law: exact union/intersection/difference/gain counts and iff characterisations (formal)",
+  "claim": "For plain WOTS (no checksum or constant-sum constraint) with chain length w and two revealed digit words a,b of equal length, WotsTwo.wots_two_signature_forgeable_count proves in core Lean: each forgeable fiber (words reachable by hashing forward from one signature) has size prodCap w a = prod_i (w - a_i) resp. prodCap w b; the intersection of the two fibers equals the fiber of the componentwise maximum zipWith max a b, with size prodCap w (zipWith max a b); |union|+|intersection| = prodCap w a + prodCap w b, |union| = prodCap w a + prodCap w b - prodCap w (zipWith max a b), |difference a\\b| = prodCap w a - prodCap w (zipWith max a b), |symmetric difference| + 2|intersection| = prodCap w a + prodCap w b, and the exact gain of the second signature |union|-|fiber a| = prodCap w b - prodCap w (zipWith max a b). It also proves iff characterisations: fiber empty iff some digit >= w; fiber singleton iff every digit = w-1; intersection nonempty iff every componentwise-max digit < w; fiber a subset of fiber b iff fiber a empty or b <= a pointwise (and symmetrically, so the second signature adds no new word to the union iff fiber b empty or a <= b pointwise); fibers equal iff both empty or a = b; and for w > 0 the union is the whole digit cube iff a or b is the all-zero word. This gives the exact key-reuse exposure accounting for the union of the two single-signature fibers, for all w and all lengths, including degenerate digits >= w.",
+  "novelty": "The single-fiber count prod_i (w - a_i) itself is known and already covered on this track (see prior art); it is included only as the base case of the bundle. The new step is the complete two-signature union accounting in one kernel-checked theorem: intersection identified exactly as the componentwise-max fiber, closed forms for union/difference/symmetric-difference sizes and for the second signature's marginal gain, and the iff characterisations of emptiness, uniqueness, containment/no-new-gain, equality, and full-cube union, uniformly over all w, lengths, and degenerate digits, in core Lean with no imports. Searches of this track's open and merged PRs for union/intersection/second-signature-gain formulations found no duplicate of this union law; the closest items are the single-fiber census, the multi-signature componentwise-minimum frontier, and the WOTS+C adaptor count, each distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #866 (open): Exact WOTS digit-cube reachability census: predecessor, forward-reachable, and comparable-pair counts for all v, c",
+      "relationship": "Closest single-signature predecessor: it counts one forward-reachable fiber. This submission does not claim that count as new; it extends to two signatures with the union/intersection/difference/symmetric-difference/gain closed forms and iff characterisations, which #866 does not state."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1032 (open): WOTS multi-signature forgery frontier: derivable targets are exactly those at or above the componentwise-minimum revealed digits (formal)",
+      "relationship": "Related but different set: #1032 characterises targets derivable by mixing chains across signatures (componentwise minimum), a superset of the union of the two individual fibers studied here. This submission gives exact cardinalities and iff laws for the union/intersection/difference of the individual fibers; it does not reprove or replace the mixed-chain frontier, and the distinction is stated in limitations."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1146 (merged): WOTS+C adaptor pre-signatures: exact forgeable count by inclusion-exclusion, uniqueness iff (formal)",
+      "relationship": "Different scheme and constraint: WOTS+C constant-sum adaptor pre-signatures, not plain WOTS key reuse. Inclusion-exclusion there is over a constant-sum fiber; here there is no checksum/constant-sum constraint and the intersection is identified as the componentwise-max plain fiber with union/gain laws."
+    },
+    {
+      "reference": "Winternitz one-time signatures, standard description (e.g. Buchmann, Dahmen, Hulsing, XMSS, PKC 2011; RFC 8391 WOTS+)",
+      "relationship": "Background only: hash-chain revelation and forward hashing are standard. No result is imported from the literature; all statements are formalised and proved from the definitions in the bundle."
+    }
+  ],
+  "research_direction": "Exact WOTS key-reuse exposure: closed-form two-signature fiber cardinalities and sharp iff conditions for zero, full, or quantified second-signature gain.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched this track's open and merged PRs (titles and WOTS-related submissions in research/) for union, intersection, and second-signature-gain formulations before packaging; closest items are PRs #866, #1032 and #1146, distinguished in prior_art. Search limits: title/keyword search over the track repository and PR list, not an exhaustive literature review; the underlying single-fiber product count is known mathematics and is not claimed as new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-two-signature-forgeable-union-law.json",
+    "reproduce": "Kernel-check the bundle source with Lean 4.36.0 (core Lean, imports []): lean WotsTwoSignature.lean exits 0 and #print axioms WotsTwo.wots_two_signature_forgeable_count reports only [propext, Classical.choice, Quot.sound], no sorry/native_decide. Independently, a Python brute-force enumeration over small w, lengths and digit words (69,539 cases) checked every count and iff in the main theorem with 0 failures. Trusted check: pnp check research/submissions/wots-two-signature-forgeable-union-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x27fA84d0314Efd90774c8f4C8178D466c808B0DA",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the core-Lean formalisation (definitions of digit words, fibers, union/intersection/difference/symmetric-difference, prodCap) and all proofs in the bundle, the brute-force cross-check, and this record, with AI assistance (Muse) for proof development and packaging; no credited track dependency is used."
+  },
+  "limitations": "Plain WOTS only: no checksum (WOTS+), constant-sum (WOTS+C), FORS, or hypertree structure, and no hash-function, ROM/QROM, or unforgeability claim; fibers are the combinatorial forward-reachable digit-word sets. The union studied is the union of the two individual single-signature fibers; an attacker holding both signatures can also mix chains, reaching the larger componentwise-minimum fiber characterised by PR #1032, so the union count is a lower bound on total two-signature derivable targets, not the full mixed-chain count. Digits >= w are handled as degenerate (empty fiber) rather than excluded. No parameter, byte, hash-count or gas claim is made, so no signature 5-tuple applies."
+}
